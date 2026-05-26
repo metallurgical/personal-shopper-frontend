@@ -16,24 +16,28 @@ class HeroSplitLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      SizedBox(
-        height: heroHeight,
-        child: Stack(fit: StackFit.expand, children: [
-          hero,
-          if (onBack != null)
-            Positioned(
-              top: 60, left: 20,
-              child: _BackButton(onTap: onBack!),
-            ),
-        ]),
+    return Stack(children: [
+      // Hero fills the top portion; white fills the rest so the
+      // scaffold background never bleeds through below the card.
+      Column(children: [
+        SizedBox(height: heroHeight, child: hero),
+        const Expanded(child: ColoredBox(color: Colors.white)),
+      ]),
+      // Card is laid out (not just painted) starting 32px above the
+      // hero/card seam, overlapping the hero for the scallop effect.
+      Positioned(
+        top: heroHeight - 32,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: card,
       ),
-      Expanded(
-        child: Transform.translate(
-          offset: const Offset(0, -32),
-          child: card,
+      // Back button floats over the hero.
+      if (onBack != null)
+        Positioned(
+          top: 60, left: 20,
+          child: _BackButton(onTap: onBack!),
         ),
-      ),
     ]);
   }
 }
