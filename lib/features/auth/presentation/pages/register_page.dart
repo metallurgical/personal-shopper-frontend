@@ -23,14 +23,20 @@ class _RegisterPageState extends State<RegisterPage> {
   final _nameCtrl     = TextEditingController();
   final _emailCtrl    = TextEditingController();
   final _passwordCtrl = TextEditingController();
-  bool _showPw    = false;
+  final _confirmCtrl  = TextEditingController();
+  bool _showPw        = false;
+  bool _showConfirmPw = false;
+  bool _confirmTouched = false;
   bool _agreed    = false;
   bool _submitted = false;
+
+  bool get _passwordsMatch => _confirmCtrl.text == _passwordCtrl.text;
 
   bool get _valid =>
       Validators.name(_nameCtrl.text) == null &&
       Validators.email(_emailCtrl.text) == null &&
       Validators.passwordStrength(_passwordCtrl.text) >= 2 &&
+      _passwordsMatch &&
       _agreed;
 
   @override
@@ -38,6 +44,7 @@ class _RegisterPageState extends State<RegisterPage> {
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
+    _confirmCtrl.dispose();
     super.dispose();
   }
 
@@ -121,6 +128,30 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   const SizedBox(height: 10),
                   PasswordStrengthBar(password: _passwordCtrl.text),
+                  const SizedBox(height: 12),
+                  AppTextField(
+                    placeholder: 'Confirm password',
+                    controller: _confirmCtrl,
+                    obscureText: !_showConfirmPw,
+                    leadingIcon: const Icon(Icons.lock_outline_rounded),
+                    // Show mismatch error live once the user has started
+                    // typing in the confirm field, or on form submit.
+                    errorText: (_submitted || _confirmTouched) &&
+                        _confirmCtrl.text.isNotEmpty &&
+                        !_passwordsMatch
+                        ? 'Passwords do not match'
+                        : null,
+                    onChanged: (_) => setState(() => _confirmTouched = true),
+                    trailingWidget: IconButton(
+                      icon: Icon(
+                        _showConfirmPw
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: AppColors.body, size: 20,
+                      ),
+                      onPressed: () => setState(() => _showConfirmPw = !_showConfirmPw),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   // Shopper info label
                   Container(
