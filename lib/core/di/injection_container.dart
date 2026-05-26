@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import '../config/app_config.dart';
 import '../network/api_client.dart';
 import '../network/token_storage.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
@@ -18,7 +19,10 @@ final sl = GetIt.instance;
 void configureDependencies() {
   // ── Network / infra ────────────────────────────────────
   sl.registerLazySingleton<TokenStorage>(() => SharedPrefsTokenStorage());
-  sl.registerLazySingleton(() => ApiClient(tokenStorage: sl()));
+  sl.registerLazySingleton(() => ApiClient(
+        tokenStorage: sl(),
+        baseUrl: AppConfig.apiBaseUrl,
+      ));
 
   // ── Data sources ───────────────────────────────────────
   sl.registerLazySingleton<AuthRemoteDataSource>(

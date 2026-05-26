@@ -25,7 +25,7 @@ void main() {
 
   tearDown(() => cubit.close());
 
-  const tUser = UserEntity(id: '1', name: 'Test User', email: 'a@b.com', role: 'shopper');
+  const tUser = UserEntity(id: '1', name: 'Test User', email: 'a@b.com', role: 'shopper', phoneCountryCode: '', phoneNumber: '');
   const tEmail = 'a@b.com';
   const tPassword = 'password123';
 

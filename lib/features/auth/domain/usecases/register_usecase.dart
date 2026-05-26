@@ -7,16 +7,34 @@ import '../repositories/auth_repository.dart';
 class RegisterParams extends Equatable {
   final String name;
   final String email;
+  final String phoneCountryCode;
+  final String phoneNumber;
   final String password;
-  const RegisterParams({required this.name, required this.email, required this.password});
+  final String passwordConfirmation;
+
+  const RegisterParams({
+    required this.name,
+    required this.email,
+    required this.phoneCountryCode,
+    required this.phoneNumber,
+    required this.password,
+    required this.passwordConfirmation,
+  });
+
   @override
-  List<Object?> get props => [name, email, password];
+  List<Object?> get props => [name, email, phoneCountryCode, phoneNumber, password, passwordConfirmation];
 }
 
 class RegisterUseCase {
   final AuthRepository repository;
   const RegisterUseCase(this.repository);
 
-  Future<Either<Failure, UserEntity>> call(RegisterParams p) =>
-      repository.register(name: p.name, email: p.email, password: p.password);
+  Future<Either<Failure, UserEntity>> call(RegisterParams p) => repository.register(
+        name: p.name,
+        email: p.email,
+        phoneCountryCode: p.phoneCountryCode,
+        phoneNumber: p.phoneNumber,
+        password: p.password,
+        passwordConfirmation: p.passwordConfirmation,
+      );
 }

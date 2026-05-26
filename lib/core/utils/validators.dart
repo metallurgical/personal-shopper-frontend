@@ -17,6 +17,27 @@ class Validators {
     return null;
   }
 
+  /// Validates the local part of a Malaysian phone number (without the +60 prefix).
+  /// Strips a leading 0 so both "0123456789" and "123456789" are accepted.
+  static String? phone(String? v) {
+    if (v == null || v.trim().isEmpty) return 'Phone number is required';
+    var digits = v.trim().replaceAll(RegExp(r'\D'), '');
+    // Allow users to type local format with leading 0 (e.g. 0123456789 → 123456789).
+    if (digits.startsWith('0')) digits = digits.substring(1);
+    if (digits.length < 9 || digits.length > 10) {
+      return 'Enter a valid phone number (9–10 digits)';
+    }
+    return null;
+  }
+
+  /// Normalises a phone input the same way [phone] validates it —
+  /// strips non-digits and removes a leading 0.
+  static String normalisePhone(String v) {
+    var digits = v.trim().replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('0')) digits = digits.substring(1);
+    return digits;
+  }
+
   static int passwordStrength(String v) {
     int s = 0;
     if (v.length >= 6) s++;

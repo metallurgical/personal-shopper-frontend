@@ -29,13 +29,19 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, UserEntity>> register({
     required String name,
     required String email,
+    required String phoneCountryCode,
+    required String phoneNumber,
     required String password,
+    required String passwordConfirmation,
   }) async {
     try {
       final result = await _remoteDataSource.register(
         name: name,
         email: email,
+        phoneCountryCode: phoneCountryCode,
+        phoneNumber: phoneNumber,
         password: password,
+        passwordConfirmation: passwordConfirmation,
       );
       return Right(result.user);
     } on ServerException catch (e) {
