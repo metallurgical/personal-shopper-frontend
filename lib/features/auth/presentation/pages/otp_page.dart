@@ -22,7 +22,7 @@ class OtpPage extends StatefulWidget {
 
 class _OtpPageState extends State<OtpPage> {
   String _code = '';
-  int _seconds = 39;
+  int _seconds = 60;
   Timer? _timer;
 
   @override
@@ -33,7 +33,7 @@ class _OtpPageState extends State<OtpPage> {
 
   void _startTimer() {
     _timer?.cancel();
-    _seconds = 39;
+    _seconds = 60;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_seconds > 0) {
         setState(() => _seconds--);
@@ -53,10 +53,13 @@ class _OtpPageState extends State<OtpPage> {
 
     return BlocListener<OtpCubit, OtpState>(
       listener: (context, state) {
-        if (state is OtpSuccess) context.go('/auth-success');
-        if (state is OtpFailure) {
-          AppSnackBar.showError(context, state.message);
+        if (state is OtpSuccess) context.go('/reset-password', extra: state.resetToken);
+        if (state is OtpFailure) AppSnackBar.showError(context, state.message);
+        if (state is OtpResendSuccess) {
+          _startTimer();
+          AppSnackBar.showSuccess(context, 'OTP resent! Check your email.');
         }
+        if (state is OtpResendFailure) AppSnackBar.showError(context, state.message);
       },
       child: Scaffold(
         body: SafeArea(
@@ -103,18 +106,35 @@ class _OtpPageState extends State<OtpPage> {
                       "Didn't receive it? ",
                       style: TextStyle(fontSize: 13, color: AppColors.body),
                     ),
-                    GestureDetector(
-                      onTap: _seconds > 0 ? null : _startTimer,
-                      child: Text(
-                        _seconds > 0
-                            ? 'Resend in 00:${_seconds.toString().padLeft(2, '0')}s'
-                            : 'Send again',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: _seconds > 0 ? const Color(0xFFA8A0BB) : accent,
-                        ),
-                      ),
+                    BlocBuilder<OtpCubit, OtpState>(
+                      builder: (ctx, state) {
+                        final isResending = state is OtpResendLoading;
+                        final canResend = _seconds == 0 && !isResending;
+                        if (isResending) {
+                          return SizedBox(
+                            width: 14, height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation(accent),
+                            ),
+                          );
+                        }
+                        return GestureDetector(
+                          onTap: canResend
+                              ? () => ctx.read<OtpCubit>().resend(email: widget.email)
+                              : null,
+                          child: Text(
+                            _seconds > 0
+                                ? 'Resend in 00:${_seconds.toString().padLeft(2, '0')}s'
+                                : 'Send again',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: canResend ? accent : const Color(0xFFA8A0BB),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ]),
                   const SizedBox(height: 24),

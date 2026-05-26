@@ -17,7 +17,13 @@ abstract class AuthRemoteDataSource {
     required String passwordConfirmation,
   });
   Future<String> forgotPassword({required String email});
-  Future<bool> verifyOtp({required String email, required String code});
+  Future<String> verifyOtp({required String email, required String code});
+  Future<void> resendOtp({required String email});
+  Future<void> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -87,14 +93,46 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<bool> verifyOtp({required String email, required String code}) async {
+  Future<String> verifyOtp({required String email, required String code}) async {
     try {
       final response = await _dio.post(
         ApiEndpoints.verifyOtp,
         data: VerifyOtpRequest(email: email, code: code).toJson(),
       );
-      // Laravel returns 200 + {"message": "..."} on success
-      return response.statusCode == 200;
+      final data = (response.data as Map<String, dynamic>)['data'];
+      return (data as Map<String, dynamic>)['reset_token'] as String;
+    } on DioException catch (e) {
+      _rethrowDomainException(e);
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    try {
+      await _dio.post(
+        ApiEndpoints.resetPassword,
+        data: ResetPasswordRequest(
+          resetToken: resetToken,
+          password: password,
+          passwordConfirmation: passwordConfirmation,
+        ).toJson(),
+      );
+    } on DioException catch (e) {
+      _rethrowDomainException(e);
+    }
+  }
+
+  @override
+  Future<void> resendOtp({required String email}) async {
+    try {
+      await _dio.post(
+        ApiEndpoints.resendOtp,
+        data: ResendOtpRequest(email: email).toJson(),
+      );
     } on DioException catch (e) {
       _rethrowDomainException(e);
     }

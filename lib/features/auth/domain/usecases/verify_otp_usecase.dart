@@ -6,6 +6,6 @@ class VerifyOtpUseCase {
   final AuthRepository repository;
   const VerifyOtpUseCase(this.repository);
 
-  Future<Either<Failure, bool>> call({required String email, required String code}) =>
+  Future<Either<Failure, String>> call({required String email, required String code}) =>
       repository.verifyOtp(email: email, code: code);
 }

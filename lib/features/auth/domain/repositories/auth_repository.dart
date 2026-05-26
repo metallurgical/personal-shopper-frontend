@@ -19,8 +19,16 @@ abstract class AuthRepository {
 
   Future<Either<Failure, String>> forgotPassword({required String email});
 
-  Future<Either<Failure, bool>> verifyOtp({
+  Future<Either<Failure, String>> verifyOtp({
     required String email,
     required String code,
+  });
+
+  Future<Either<Failure, void>> resendOtp({required String email});
+
+  Future<Either<Failure, void>> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
   });
 }

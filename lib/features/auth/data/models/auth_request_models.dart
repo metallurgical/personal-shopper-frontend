@@ -47,6 +47,32 @@ class ForgotPasswordRequest {
   Map<String, dynamic> toJson() => {'email': email};
 }
 
+class ResetPasswordRequest {
+  final String resetToken;
+  final String password;
+  final String passwordConfirmation;
+
+  const ResetPasswordRequest({
+    required this.resetToken,
+    required this.password,
+    required this.passwordConfirmation,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'reset_token': resetToken,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      };
+}
+
+class ResendOtpRequest {
+  final String email;
+
+  const ResendOtpRequest({required this.email});
+
+  Map<String, dynamic> toJson() => {'email': email};
+}
+
 class VerifyOtpRequest {
   final String email;
   final String code;
@@ -55,6 +81,6 @@ class VerifyOtpRequest {
 
   Map<String, dynamic> toJson() => {
         'email': email,
-        'code': code,
+        'otp': code,
       };
 }

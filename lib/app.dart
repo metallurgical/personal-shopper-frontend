@@ -9,12 +9,14 @@ import 'features/auth/presentation/cubits/forgot_password/forgot_password_cubit.
 import 'features/auth/presentation/cubits/login/login_cubit.dart';
 import 'features/auth/presentation/cubits/otp/otp_cubit.dart';
 import 'features/auth/presentation/cubits/register/register_cubit.dart';
+import 'features/auth/presentation/cubits/reset_password/reset_password_cubit.dart';
 import 'features/auth/presentation/pages/auth_success_page.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/auth/presentation/pages/intro_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/otp_page.dart';
 import 'features/auth/presentation/pages/register_page.dart';
+import 'features/auth/presentation/pages/reset_password_page.dart';
 import 'features/home/home_placeholder_page.dart';
 
 final _router = GoRouter(
@@ -59,6 +61,16 @@ final _router = GoRouter(
         return BlocProvider(
           create: (_) => sl<OtpCubit>(),
           child: OtpPage(email: email),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/reset-password',
+      builder: (_, state) {
+        final resetToken = state.extra as String? ?? '';
+        return BlocProvider(
+          create: (_) => sl<ResetPasswordCubit>(),
+          child: ResetPasswordPage(resetToken: resetToken),
         );
       },
     ),

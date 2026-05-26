@@ -64,13 +64,45 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> verifyOtp({
+  Future<Either<Failure, void>> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    try {
+      await _remoteDataSource.resetPassword(
+        resetToken: resetToken,
+        password: password,
+        passwordConfirmation: passwordConfirmation,
+      );
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> resendOtp({required String email}) async {
+    try {
+      await _remoteDataSource.resendOtp(email: email);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> verifyOtp({
     required String email,
     required String code,
   }) async {
     try {
-      final ok = await _remoteDataSource.verifyOtp(email: email, code: code);
-      return Right(ok);
+      final resetToken = await _remoteDataSource.verifyOtp(email: email, code: code);
+      return Right(resetToken);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on NetworkException catch (e) {

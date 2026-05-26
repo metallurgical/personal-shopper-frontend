@@ -7,8 +7,10 @@ class Validators {
     return ok ? null : 'Enter a valid email';
   }
 
-  static String? password(String? v) {
-    if (v == null || v.length < 6) return 'Password must be at least 6 characters';
+  static String? password(String? v, {int minLength = 6}) {
+    if (v == null || v.length < minLength) {
+      return 'Password must be at least $minLength characters';
+    }
     return null;
   }
 

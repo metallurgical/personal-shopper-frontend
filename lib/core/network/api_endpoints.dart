@@ -10,6 +10,8 @@ class ApiEndpoints {
   static const register       = 'auth/register';
   static const forgotPassword = 'auth/forgot-password';
   static const verifyOtp      = 'auth/verify-otp';
+  static const resendOtp      = 'auth/resend-otp';
+  static const resetPassword  = 'auth/reset-password';
   static const logout         = 'auth/logout';
   static const refreshToken   = 'auth/refresh';
 
