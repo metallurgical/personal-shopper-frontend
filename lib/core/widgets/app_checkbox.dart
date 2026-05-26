@@ -20,7 +20,10 @@ class AppCheckbox extends StatelessWidget {
     return GestureDetector(
       onTap: () => onChanged(!value),
       behavior: HitTestBehavior.opaque,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
         AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: 20,
