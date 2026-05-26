@@ -1,4 +1,4 @@
-import 'dart:math' show sin, pi;
+import 'dart:math' show sin, cos, pi;
 
 import 'package:flutter/material.dart';
 
@@ -16,8 +16,11 @@ class HeroIllustration extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<PaletteConfig>()!;
     // These variants get their own animated hero widgets.
-    if (variant == HeroVariant.welcome)  return _WelcomeHero(p: p);
-    if (variant == HeroVariant.register) return _RegisterHero(p: p);
+    if (variant == HeroVariant.welcome)    return _WelcomeHero(p: p);
+    if (variant == HeroVariant.register)   return _RegisterHero(p: p);
+    if (variant == HeroVariant.forgot)     return _ForgotHero(p: p);
+    if (variant == HeroVariant.checkEmail) return _OtpHero(p: p);
+    if (variant == HeroVariant.success)    return _SuccessHero(p: p);
     return SizedBox.expand(
       child: Stack(fit: StackFit.expand, children: [
         _GradientBg(p: p),
@@ -354,6 +357,429 @@ class _AvatarDecor extends StatelessWidget {
   }
 }
 
+// ─── Animated forgot-password hero ───────────────────────────────────────────
+
+class _ForgotHero extends StatefulWidget {
+  final PaletteConfig p;
+  const _ForgotHero({required this.p});
+  @override
+  State<_ForgotHero> createState() => _ForgotHeroState();
+}
+
+class _ForgotHeroState extends State<_ForgotHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  }
+  @override
+  void dispose() { _ctrl.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.p;
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) {
+        final t = _ctrl.value * 2 * pi;
+        return SizedBox.expand(
+          child: ClipRect(
+            child: Stack(children: [
+              Positioned.fill(child: _GradientBg(p: p)),
+              Positioned(left: -30, top: -20, child: _Blob(size: 140, color: p.pale.withOpacity(0.45))),
+              Positioned(right: -20, top: 10,  child: _Blob(size: 100, color: p.light.withOpacity(0.40))),
+
+              // ╋ top-left
+              Positioned(
+                top: 32 + 5 * sin(t),
+                left: 26,
+                child: _Plus(size: 18, color: Colors.white.withOpacity(0.70)),
+              ),
+              // ╋ top-right
+              Positioned(
+                top: 26 + 5 * sin(t + pi / 3),
+                right: 22,
+                child: _Plus(size: 22, color: Colors.white.withOpacity(0.85)),
+              ),
+
+              // Small diamonds — bottom-left cluster
+              Positioned(
+                left: 20, bottom: 52 + 3 * sin(t + pi * 0.7),
+                child: _Diamond(size: 14, color: Colors.white.withOpacity(0.55)),
+              ),
+              Positioned(
+                left: 40, bottom: 38 + 3 * sin(t + pi * 0.9),
+                child: _Diamond(size: 10, color: Colors.white.withOpacity(0.40)),
+              ),
+              Positioned(
+                left: 14, bottom: 34 + 3 * sin(t + pi * 1.1),
+                child: _Diamond(size: 8,  color: Colors.white.withOpacity(0.30)),
+              ),
+
+              // Arch + key — centred, gentle float
+              Center(
+                child: Transform.translate(
+                  offset: Offset(0, 4 * sin(t + pi * 0.4)),
+                  child: _ArchIllustration(p: p),
+                ),
+              ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ArchIllustration extends StatelessWidget {
+  final PaletteConfig p;
+  const _ArchIllustration({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    const w = 104.0;
+    const h = 148.0;
+    return SizedBox(
+      width: w, height: h,
+      child: Stack(alignment: Alignment.center, children: [
+        // Arch body — semi-transparent fill + white border
+        Container(
+          width: w, height: h,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.18),
+            borderRadius: const BorderRadius.only(
+              topLeft:  Radius.circular(w / 2),
+              topRight: Radius.circular(w / 2),
+            ),
+            border: Border.all(color: Colors.white.withOpacity(0.70), width: 3.5),
+            boxShadow: [
+              BoxShadow(
+                color: p.accentDeep.withOpacity(0.20),
+                blurRadius: 24, offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+        ),
+        // Key icon inside the arch
+        const Positioned(
+          bottom: 37.0,   // h(148) * 0.25
+          child: Icon(Icons.key_rounded, size: 52, color: Color(0xFFFFBF45)),
+        ),
+      ]),
+    );
+  }
+}
+
+// ─── Animated OTP / check-email hero ─────────────────────────────────────────
+
+class _OtpHero extends StatefulWidget {
+  final PaletteConfig p;
+  const _OtpHero({required this.p});
+  @override
+  State<_OtpHero> createState() => _OtpHeroState();
+}
+
+class _OtpHeroState extends State<_OtpHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  }
+  @override
+  void dispose() { _ctrl.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.p;
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) {
+        final t = _ctrl.value * 2 * pi;
+        return SizedBox.expand(
+          child: ClipRect(
+            child: Stack(children: [
+              // Slightly lighter gradient for OTP
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [p.pale.withOpacity(0.60), p.light, p.accent],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(left: -30, top: -20, child: _Blob(size: 150, color: Colors.white.withOpacity(0.25))),
+              Positioned(right: -20, top: 10,  child: _Blob(size: 100, color: p.light.withOpacity(0.40))),
+
+              // ╋ top-right
+              Positioned(
+                top: 28 + 5 * sin(t + pi / 4),
+                right: 24,
+                child: _Plus(size: 22, color: Colors.white.withOpacity(0.80)),
+              ),
+              // ╋ bottom-right smaller
+              Positioned(
+                bottom: 48 + 4 * sin(t + pi * 0.9),
+                right: 30,
+                child: _Plus(size: 16, color: Colors.white.withOpacity(0.55)),
+              ),
+              // ╋ top-left
+              Positioned(
+                top: 34 + 4 * sin(t + pi * 0.5),
+                left: 28,
+                child: _Plus(size: 14, color: Colors.white.withOpacity(0.55)),
+              ),
+
+              // Envelope — centred, gentle float
+              Center(
+                child: Transform.translate(
+                  offset: Offset(0, 4 * sin(t + pi * 0.3)),
+                  child: _EnvelopeIllustration(p: p),
+                ),
+              ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _EnvelopeIllustration extends StatelessWidget {
+  final PaletteConfig p;
+  const _EnvelopeIllustration({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    const w = 158.0;
+    const h = 118.0;
+    return SizedBox(
+      width: w, height: h,
+      child: Stack(clipBehavior: Clip.none, children: [
+        // Envelope body + flap painted together
+        CustomPaint(size: const Size(w, h), painter: _EnvelopePainter(p: p)),
+        // Notification dot — top-right of envelope
+        const Positioned(
+          top: 6, right: 12,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(0xFFEF5350),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: Color(0x55EF5350), blurRadius: 8, offset: Offset(0, 3)),
+              ],
+            ),
+            child: SizedBox(width: 14, height: 14),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _EnvelopePainter extends CustomPainter {
+  final PaletteConfig p;
+  const _EnvelopePainter({required this.p});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    // Body occupies the lower 75% of the bounding box
+    final bodyTop = h * 0.28;
+
+    final bodyPaint = Paint()..color = Colors.white.withOpacity(0.92);
+    final foldPaint = Paint()
+      ..color = Colors.white.withOpacity(0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final shadowPaint = Paint()
+      ..color = const Color(0x22000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+
+    // Drop shadow for body
+    canvas.drawRRect(
+      RRect.fromLTRBAndCorners(2, bodyTop + 4, w - 2, h + 6,
+        bottomLeft: const Radius.circular(14), bottomRight: const Radius.circular(14)),
+      shadowPaint,
+    );
+
+    // Envelope body (white rounded-bottom rect)
+    canvas.drawRRect(
+      RRect.fromLTRBAndCorners(0, bodyTop, w, h,
+        bottomLeft: const Radius.circular(14), bottomRight: const Radius.circular(14)),
+      bodyPaint,
+    );
+
+    // Inner V-fold lines (the closed-flap diamond on the front)
+    final leftFold = Path()
+      ..moveTo(0, bodyTop)
+      ..lineTo(w * 0.46, h * 0.68)
+      ..lineTo(0, h);
+    final rightFold = Path()
+      ..moveTo(w, bodyTop)
+      ..lineTo(w * 0.54, h * 0.68)
+      ..lineTo(w, h);
+    canvas.drawPath(leftFold,  foldPaint);
+    canvas.drawPath(rightFold, foldPaint);
+
+    // Open flap (triangle pointing up from body top edge)
+    final flapPaint = Paint()..color = Colors.white.withOpacity(0.78);
+    final flapPath = Path()
+      ..moveTo(0,       bodyTop)
+      ..lineTo(w / 2,  0)
+      ..lineTo(w,       bodyTop)
+      ..close();
+    canvas.drawPath(flapPath, flapPaint);
+  }
+
+  @override
+  bool shouldRepaint(_EnvelopePainter old) => false;
+}
+
+// ─── Animated success hero ────────────────────────────────────────────────────
+
+class _SuccessHero extends StatefulWidget {
+  final PaletteConfig p;
+  const _SuccessHero({required this.p});
+  @override
+  State<_SuccessHero> createState() => _SuccessHeroState();
+}
+
+class _SuccessHeroState extends State<_SuccessHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  }
+  @override
+  void dispose() { _ctrl.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.p;
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) {
+        final t = _ctrl.value * 2 * pi;
+        const gold = Color(0xFFFFD060);
+        return SizedBox.expand(
+          child: ClipRect(
+            child: Stack(children: [
+              // Light airy gradient — success feels brighter
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [p.pale.withOpacity(0.55), p.light, p.accent],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(left: -30, top: -20, child: _Blob(size: 150, color: Colors.white.withOpacity(0.22))),
+              Positioned(right: -20, top: 10,  child: _Blob(size: 100, color: p.light.withOpacity(0.35))),
+
+              // ✦ sparkle — top-left
+              Positioned(
+                top: 38 + 5 * sin(t),
+                left: 30,
+                child: _Sparkle(size: 18, color: gold.withOpacity(0.90)),
+              ),
+              // ✦ sparkle — top-right
+              Positioned(
+                top: 28 + 5 * sin(t + pi / 3),
+                right: 28,
+                child: const _Sparkle(size: 22, color: Color(0xFFFFD060)),
+              ),
+              // ╋ plus — right mid (smaller)
+              Positioned(
+                right: 22,
+                bottom: 68 + 4 * sin(t + pi * 0.6),
+                child: _Plus(size: 14, color: gold.withOpacity(0.75)),
+              ),
+              // ✦ sparkle — bottom-left
+              Positioned(
+                left: 24,
+                bottom: 50 + 4 * sin(t + pi * 1.1),
+                child: _Sparkle(size: 14, color: gold.withOpacity(0.80)),
+              ),
+
+              // Scalloped badge — centred, gentle float
+              Center(
+                child: Transform.translate(
+                  offset: Offset(0, 4 * sin(t + pi * 0.45)),
+                  child: _ScallopBadge(p: p),
+                ),
+              ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ScallopBadge extends StatelessWidget {
+  final PaletteConfig p;
+  const _ScallopBadge({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    const size = 120.0;
+    return SizedBox(
+      width: size, height: size,
+      child: Stack(alignment: Alignment.center, children: [
+        CustomPaint(
+          size: const Size(size, size),
+          painter: _ScallopPainter(color: Colors.white.withOpacity(0.82)),
+        ),
+        const Icon(Icons.check_rounded, size: 52, color: Colors.white),
+      ]),
+    );
+  }
+}
+
+class _ScallopPainter extends CustomPainter {
+  final Color color;
+  const _ScallopPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final bigR   = size.width * 0.37;
+    final bumpR  = size.width * 0.085;
+    const N = 16;
+    final paint = Paint()..color = color;
+
+    // Scallop circles around the perimeter
+    for (var i = 0; i < N; i++) {
+      final a = i / N * 2 * pi - pi / 2;
+      canvas.drawCircle(
+        Offset(cx + (bigR + bumpR * 0.55) * cos(a),
+               cy + (bigR + bumpR * 0.55) * sin(a)),
+        bumpR,
+        paint,
+      );
+    }
+    // Filled centre
+    canvas.drawCircle(Offset(cx, cy), bigR, paint);
+  }
+
+  @override
+  bool shouldRepaint(_ScallopPainter old) => old.color != color;
+}
+
 // ─── Shared gradient background ───────────────────────────────────────────────
 
 class _GradientBg extends StatelessWidget {
@@ -432,6 +858,59 @@ class _Ring extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Rotated square — used as a diamond decoration.
+class _Diamond extends StatelessWidget {
+  final double size;
+  final Color color;
+  const _Diamond({required this.size, required this.color});
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: pi / 4,
+    child: Container(
+      width: size, height: size,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(size * 0.15),
+      ),
+    ),
+  );
+}
+
+/// 4-pointed star (sparkle) drawn with a custom path.
+class _Sparkle extends StatelessWidget {
+  final double size;
+  final Color color;
+  const _Sparkle({required this.size, required this.color});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size, height: size,
+    child: CustomPaint(painter: _SparklePainter(color: color)),
+  );
+}
+
+class _SparklePainter extends CustomPainter {
+  final Color color;
+  const _SparklePainter({required this.color});
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final outer = size.width / 2;
+    final inner = outer * 0.28;
+    final path = Path();
+    for (var i = 0; i < 8; i++) {
+      final a = i * pi / 4 - pi / 2;
+      final r = i.isEven ? outer : inner;
+      final pt = Offset(cx + r * cos(a), cy + r * sin(a));
+      i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+    }
+    path.close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+  @override
+  bool shouldRepaint(_SparklePainter old) => old.color != color;
 }
 
 /// Small rounded square in a vivid accent colour.
