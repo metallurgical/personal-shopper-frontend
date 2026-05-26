@@ -6,6 +6,10 @@ class AppTextField extends StatefulWidget {
   final String placeholder;
   final TextEditingController controller;
   final Widget? leadingIcon;
+  /// An optional non-editable prefix widget rendered between [leadingIcon]
+  /// and the text input (e.g. a country-code badge like "+60").
+  /// A thin vertical divider is automatically inserted after it.
+  final Widget? prefixWidget;
   final Widget? trailingWidget;
   final TextInputType keyboardType;
   final bool obscureText;
@@ -18,6 +22,7 @@ class AppTextField extends StatefulWidget {
     required this.placeholder,
     required this.controller,
     this.leadingIcon,
+    this.prefixWidget,
     this.trailingWidget,
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
@@ -81,6 +86,19 @@ class _AppTextFieldState extends State<AppTextField> {
                   child: widget.leadingIcon!,
                 ),
               ),
+            if (widget.prefixWidget != null) ...[
+              const SizedBox(width: 10),
+              widget.prefixWidget!,
+              const SizedBox(width: 10),
+              const SizedBox(
+                height: 24,
+                child: VerticalDivider(
+                  color: AppColors.fieldBorder,
+                  thickness: 1.5,
+                  width: 1,
+                ),
+              ),
+            ],
             Expanded(
               child: TextField(
                 controller: widget.controller,

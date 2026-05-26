@@ -15,12 +15,16 @@ class LoginRequest {
 class RegisterRequest {
   final String name;
   final String email;
+  final String phoneCountryCode;
+  final String phoneNumber;
   final String password;
   final String passwordConfirmation;
 
   const RegisterRequest({
     required this.name,
     required this.email,
+    required this.phoneCountryCode,
+    required this.phoneNumber,
     required this.password,
     required this.passwordConfirmation,
   });
@@ -28,6 +32,8 @@ class RegisterRequest {
   Map<String, dynamic> toJson() => {
         'name': name,
         'email': email,
+        'phone_country_code': phoneCountryCode,
+        'phone_number': phoneNumber,
         'password': password,
         'password_confirmation': passwordConfirmation,
       };

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/config/palette_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/screen_card.dart';
 import '../cubits/otp/otp_cubit.dart';
 import '../cubits/otp/otp_state.dart';
@@ -54,9 +55,7 @@ class _OtpPageState extends State<OtpPage> {
       listener: (context, state) {
         if (state is OtpSuccess) context.go('/auth-success');
         if (state is OtpFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          AppSnackBar.showError(context, state.message);
         }
       },
       child: Scaffold(

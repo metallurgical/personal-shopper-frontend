@@ -18,7 +18,7 @@ void main() {
   });
 
   const tParams = LoginParams(email: 'test@test.com', password: 'password123');
-  const tUser = UserEntity(id: '1', name: 'Test User', email: 'test@test.com', role: 'shopper');
+  const tUser = UserEntity(id: '1', name: 'Test User', email: 'test@test.com', role: 'shopper', phoneCountryCode: '', phoneNumber: '');
 
   test('returns UserEntity on successful login', () async {
     when(() => mockRepo.login(email: any(named: 'email'), password: any(named: 'password')))

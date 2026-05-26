@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/screen_card.dart';
 import '../cubits/forgot_password/forgot_password_cubit.dart';
@@ -35,9 +36,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           context.push('/verify-otp', extra: state.email);
         }
         if (state is ForgotPasswordFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          AppSnackBar.showError(context, state.message);
         }
       },
       child: Scaffold(

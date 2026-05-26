@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../config/app_config.dart';
 import '../error/exceptions.dart';
 import 'token_storage.dart';
 
@@ -43,7 +44,10 @@ class _ErrorInterceptor extends Interceptor {
       case DioExceptionType.badResponse:
         final statusCode = err.response?.statusCode ?? 0;
         final body       = err.response?.data;
-        String message   = _extractServerMessage(body) ?? _httpStatusMessage(statusCode);
+
+        // Extract the human-readable message and optional field-level errors.
+        final message     = _extractServerMessage(body) ?? _httpStatusMessage(statusCode);
+        final fieldErrors = _extractFieldErrors(body);
 
         // 401 → clear stale token
         if (statusCode == 401) {
@@ -56,7 +60,7 @@ class _ErrorInterceptor extends Interceptor {
           requestOptions: err.requestOptions,
           response: err.response,
           type: err.type,
-          error: ServerException(message),
+          error: ServerException(message, fieldErrors: fieldErrors),
         ));
         return;
 
@@ -79,12 +83,28 @@ class _ErrorInterceptor extends Interceptor {
     };
   }
 
+  /// Extracts the top-level `message` string from a Laravel error body.
   static String? _extractServerMessage(dynamic body) {
     if (body is Map<String, dynamic>) {
-      // Laravel validation-error shape: {"message": "...", "errors": {...}}
-      return (body['message'] as String?)?.isNotEmpty == true ? body['message'] : null;
+      // Laravel shape: {"message": "...", "errors": {...}}
+      final msg = body['message'] as String?;
+      return (msg != null && msg.isNotEmpty) ? msg : null;
     }
     return null;
+  }
+
+  /// Extracts per-field validation errors from a Laravel `errors` map.
+  /// e.g. { "email": ["The email field is required."], "password": [...] }
+  static Map<String, List<String>>? _extractFieldErrors(dynamic body) {
+    if (body is! Map<String, dynamic>) return null;
+    final raw = body['errors'];
+    if (raw is! Map<String, dynamic>) return null;
+    return raw.map(
+      (key, value) => MapEntry(
+        key,
+        (value as List<dynamic>).map((e) => e.toString()).toList(),
+      ),
+    );
   }
 
   static String _httpStatusMessage(int code) => switch (code) {
@@ -142,7 +162,7 @@ class ApiClient {
     _ErrorInterceptor._onUnauthorized = () => _tokenStorage.deleteToken();
 
     dio = Dio(BaseOptions(
-      baseUrl: baseUrl ?? 'https://api.personalshopper.app/api',
+      baseUrl: baseUrl ?? AppConfig.apiBaseUrl,
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       headers: {

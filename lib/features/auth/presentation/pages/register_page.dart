@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_checkbox.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/screen_card.dart';
 import '../cubits/register/register_cubit.dart';
@@ -22,29 +23,44 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _nameCtrl     = TextEditingController();
   final _emailCtrl    = TextEditingController();
+  final _phoneCtrl    = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl  = TextEditingController();
   bool _showPw        = false;
   bool _showConfirmPw = false;
   bool _confirmTouched = false;
-  bool _agreed    = false;
-  bool _submitted = false;
+  bool _agreed     = false;
+  bool _submitted  = false;
+  bool _isLoading  = false;
 
-  bool get _passwordsMatch => _confirmCtrl.text == _passwordCtrl.text;
+  bool get _passwordsMatch =>
+      _passwordCtrl.text.isNotEmpty &&
+      _confirmCtrl.text == _passwordCtrl.text;
 
   bool get _valid =>
       Validators.name(_nameCtrl.text) == null &&
       Validators.email(_emailCtrl.text) == null &&
-      Validators.passwordStrength(_passwordCtrl.text) >= 2 &&
+      Validators.phone(_phoneCtrl.text) == null &&
+      Validators.password(_passwordCtrl.text) == null &&
       _passwordsMatch &&
       _agreed;
 
+  void _rebuild() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_nameCtrl, _emailCtrl, _phoneCtrl, _passwordCtrl, _confirmCtrl]) {
+      c.addListener(_rebuild);
+    }
+  }
+
   @override
   void dispose() {
-    _nameCtrl.dispose();
-    _emailCtrl.dispose();
-    _passwordCtrl.dispose();
-    _confirmCtrl.dispose();
+    for (final c in [_nameCtrl, _emailCtrl, _phoneCtrl, _passwordCtrl, _confirmCtrl]) {
+      c.removeListener(_rebuild);
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -54,7 +70,10 @@ class _RegisterPageState extends State<RegisterPage> {
     context.read<RegisterCubit>().register(
       name: _nameCtrl.text.trim(),
       email: _emailCtrl.text.trim(),
+      phoneCountryCode: '60',
+      phoneNumber: Validators.normalisePhone(_phoneCtrl.text),
       password: _passwordCtrl.text,
+      passwordConfirmation: _confirmCtrl.text,
     );
   }
 
@@ -63,11 +82,14 @@ class _RegisterPageState extends State<RegisterPage> {
     final accent = Theme.of(context).primaryColor;
     return BlocListener<RegisterCubit, RegisterState>(
       listener: (context, state) {
-        if (state is RegisterSuccess) context.go('/auth-success');
+        if (state is RegisterLoading) setState(() => _isLoading = true);
+        if (state is RegisterSuccess) {
+          setState(() => _isLoading = false);
+          context.go('/auth-success');
+        }
         if (state is RegisterFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          setState(() => _isLoading = false);
+          AppSnackBar.showError(context, state.message);
         }
       },
       child: Scaffold(
@@ -109,6 +131,24 @@ class _RegisterPageState extends State<RegisterPage> {
                     keyboardType: TextInputType.emailAddress,
                     leadingIcon: const Icon(Icons.mail_outline_rounded),
                     errorText: _submitted ? Validators.email(_emailCtrl.text) : null,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  AppTextField(
+                    placeholder: 'Phone number',
+                    controller: _phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    leadingIcon: const Icon(Icons.phone_outlined),
+                    prefixWidget: const Text(
+                      '+60',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    errorText: _submitted ? Validators.phone(_phoneCtrl.text) : null,
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
@@ -205,12 +245,10 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  BlocBuilder<RegisterCubit, RegisterState>(
-                    builder: (ctx, state) => AppButton(
-                      label: 'Create account',
-                      isLoading: state is RegisterLoading,
-                      onPressed: _valid ? () => _submit(ctx) : null,
-                    ),
+                  AppButton(
+                    label: 'Create account',
+                    isLoading: _isLoading,
+                    onPressed: _valid ? () => _submit(context) : null,
                   ),
                   const SizedBox(height: 18),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
