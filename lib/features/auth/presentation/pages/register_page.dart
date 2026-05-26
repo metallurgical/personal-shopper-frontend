@@ -84,7 +84,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Get a personal shopper in 60 seconds.',
+                    'Get a personal shopper that knows your taste in 60 seconds.',
                     style: TextStyle(fontSize: 14, color: AppColors.body, height: 1.45),
                   ),
                   const SizedBox(height: 22),

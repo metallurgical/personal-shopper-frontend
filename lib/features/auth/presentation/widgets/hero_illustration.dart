@@ -15,8 +15,9 @@ class HeroIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<PaletteConfig>()!;
-    // Welcome gets its own animated widget; all others share the generic layout.
-    if (variant == HeroVariant.welcome) return _WelcomeHero(p: p);
+    // These variants get their own animated hero widgets.
+    if (variant == HeroVariant.welcome)  return _WelcomeHero(p: p);
+    if (variant == HeroVariant.register) return _RegisterHero(p: p);
     return SizedBox.expand(
       child: Stack(fit: StackFit.expand, children: [
         _GradientBg(p: p),
@@ -136,6 +137,219 @@ class _WelcomeHeroState extends State<_WelcomeHero>
           ),
         );
       },
+    );
+  }
+}
+
+// ─── Animated register hero ───────────────────────────────────────────────────
+
+class _RegisterHero extends StatefulWidget {
+  final PaletteConfig p;
+  const _RegisterHero({required this.p});
+  @override
+  State<_RegisterHero> createState() => _RegisterHeroState();
+}
+
+class _RegisterHeroState extends State<_RegisterHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 4))
+      ..repeat();
+  }
+
+  @override
+  void dispose() { _ctrl.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.p;
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) {
+        final t = _ctrl.value * 2 * pi;
+        return SizedBox.expand(
+          child: ClipRect(
+            child: Stack(children: [
+              // Pastel gradient — lighter than login, top-to-bottom
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [p.pale.withOpacity(0.70), p.light, p.accent],
+                    ),
+                  ),
+                ),
+              ),
+
+              // Soft blob top-left (larger, airy)
+              Positioned(
+                left: -40, top: -30,
+                child: _Blob(size: 160, color: Colors.white.withOpacity(0.30)),
+              ),
+              // Soft blob top-right
+              Positioned(
+                right: -20, top: 10,
+                child: _Blob(size: 120, color: p.light.withOpacity(0.45)),
+              ),
+
+              // Tilted card — left, floats slowly
+              Positioned(
+                left: -12,
+                top: 18 + 4 * sin(t + pi * 0.8),
+                child: Transform.rotate(
+                  angle: -pi / 10,
+                  child: Container(
+                    width: 78, height: 110,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [p.pale, p.light],
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: p.accentDeep.withOpacity(0.18),
+                          blurRadius: 16, offset: const Offset(4, 8),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // Tilted card — right, different phase
+              Positioned(
+                right: -8,
+                top: 12 + 4 * sin(t + pi * 1.4),
+                child: Transform.rotate(
+                  angle: pi / 11,
+                  child: Container(
+                    width: 68, height: 96,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [p.light.withOpacity(0.85), p.accent.withOpacity(0.70)],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: p.accentDeep.withOpacity(0.18),
+                          blurRadius: 16, offset: const Offset(-4, 8),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // ╋  top-right — floats
+              Positioned(
+                top: 26 + 5 * sin(t + pi / 4),
+                right: 26,
+                child: _Plus(size: 22, color: Colors.white.withOpacity(0.80)),
+              ),
+
+              // ╋  bottom-left — smaller
+              Positioned(
+                bottom: 52 + 4 * sin(t + pi * 1.1),
+                left: 26,
+                child: _Plus(size: 16, color: Colors.white.withOpacity(0.60)),
+              ),
+
+              // ○  ring — left mid
+              Positioned(
+                left: 18,
+                top: 100 + 4 * sin(t + pi * 0.5),
+                child: _Ring(size: 20, color: Colors.white.withOpacity(0.45)),
+              ),
+
+              // Avatar sphere — centred, gentle float
+              Center(
+                child: Transform.translate(
+                  offset: Offset(0, 4 * sin(t + pi * 0.35)),
+                  child: _AvatarDecor(p: p),
+                ),
+              ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ─── Avatar illustration (register page) ─────────────────────────────────────
+
+class _AvatarDecor extends StatelessWidget {
+  final PaletteConfig p;
+  const _AvatarDecor({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    const diameter = 130.0;
+    return SizedBox(
+      width: diameter, height: diameter,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Sphere — radial gradient fakes a 3-D light source
+          Container(
+            width: diameter, height: diameter,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                center: const Alignment(-0.40, -0.40),
+                radius: 0.85,
+                colors: [
+                  Colors.white.withOpacity(0.90),
+                  p.light,
+                  p.accent,
+                ],
+                stops: const [0.0, 0.50, 1.0],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: p.accentDeep.withOpacity(0.32),
+                  blurRadius: 32,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.person_outline_rounded,
+              size: 68,
+              color: Colors.white,
+            ),
+          ),
+
+          // Orange ╋ badge — bottom-right of the sphere
+          Positioned(
+            right: -2, bottom: 6,
+            child: Container(
+              width: 34, height: 34,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF59B6C),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x66F59B6C),
+                    blurRadius: 10, offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.add, color: Colors.white, size: 20),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
