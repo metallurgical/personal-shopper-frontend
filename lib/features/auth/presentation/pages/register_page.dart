@@ -153,21 +153,31 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Shopper info label
+                  // ── Shopper call-to-action (highlighted) ──
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF6F4FB),
+                      color: accent.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFECE6F5)),
+                      border: Border.all(color: accent.withOpacity(0.22), width: 1.2),
                     ),
                     child: Row(children: [
-                      Icon(Icons.info_outline_rounded, size: 16, color: accent),
-                      const SizedBox(width: 8),
+                      Icon(Icons.work_outline_rounded, size: 20, color: accent),
+                      const SizedBox(width: 10),
                       const Expanded(
-                        child: Text(
-                          'Want to become a shopper? Register first, then request inside the app.',
-                          style: TextStyle(fontSize: 12, color: AppColors.inkSoft, height: 1.4),
+                        child: Text.rich(
+                          TextSpan(
+                            style: TextStyle(fontSize: 13, color: AppColors.ink, height: 1.45),
+                            children: [
+                              TextSpan(
+                                text: 'Want to become a shopper? ',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              TextSpan(
+                                text: 'Register first, then apply inside the app.',
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ]),

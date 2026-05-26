@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import '../network/api_client.dart';
+import '../network/token_storage.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -15,26 +16,27 @@ import '../../features/auth/presentation/cubits/register/register_cubit.dart';
 final sl = GetIt.instance;
 
 void configureDependencies() {
-  // Network
-  sl.registerLazySingleton(() => ApiClient());
+  // ── Network / infra ────────────────────────────────────
+  sl.registerLazySingleton<TokenStorage>(() => SharedPrefsTokenStorage());
+  sl.registerLazySingleton(() => ApiClient(tokenStorage: sl()));
 
-  // Data sources
+  // ── Data sources ───────────────────────────────────────
   sl.registerLazySingleton<AuthRemoteDataSource>(
-    () => const AuthRemoteDataSourceImpl(),
+    () => AuthRemoteDataSourceImpl(sl(), sl()),
   );
 
-  // Repositories
+  // ── Repositories ───────────────────────────────────────
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl()),
   );
 
-  // Use cases
+  // ── Use cases ──────────────────────────────────────────
   sl.registerLazySingleton(() => LoginUseCase(sl()));
   sl.registerLazySingleton(() => RegisterUseCase(sl()));
   sl.registerLazySingleton(() => ForgotPasswordUseCase(sl()));
   sl.registerLazySingleton(() => VerifyOtpUseCase(sl()));
 
-  // Cubits — factory so each route gets a fresh instance
+  // ── Cubits — factory so each route gets a fresh instance
   sl.registerFactory(() => LoginCubit(sl()));
   sl.registerFactory(() => RegisterCubit(sl()));
   sl.registerFactory(() => ForgotPasswordCubit(sl()));

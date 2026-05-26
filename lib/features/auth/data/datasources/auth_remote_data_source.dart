@@ -1,3 +1,9 @@
+import 'package:dio/dio.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/token_storage.dart';
+import '../models/auth_request_models.dart';
 import '../models/auth_response_model.dart';
 
 abstract class AuthRemoteDataSource {
@@ -8,22 +14,85 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  // TODO: inject Dio here once Laravel API is ready
-  const AuthRemoteDataSourceImpl();
+  final ApiClient _apiClient;
+  final TokenStorage _tokenStorage;
+
+  const AuthRemoteDataSourceImpl(this._apiClient, this._tokenStorage);
+
+  Dio get _dio => _apiClient.dio;
 
   @override
-  Future<AuthResponseModel> login({required String email, required String password}) =>
-      throw UnimplementedError('Laravel API not yet integrated');
+  Future<AuthResponseModel> login({required String email, required String password}) async {
+    try {
+      final response = await _dio.post(
+        ApiEndpoints.login,
+        data: LoginRequest(email: email, password: password).toJson(),
+      );
+      final model = AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+      await _tokenStorage.writeToken(model.token);
+      return model;
+    } on DioException catch (e) {
+      _rethrowDomainException(e);
+    }
+  }
 
   @override
-  Future<AuthResponseModel> register({required String name, required String email, required String password}) =>
-      throw UnimplementedError('Laravel API not yet integrated');
+  Future<AuthResponseModel> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await _dio.post(
+        ApiEndpoints.register,
+        data: RegisterRequest(
+          name: name,
+          email: email,
+          password: password,
+          passwordConfirmation: password,
+        ).toJson(),
+      );
+      final model = AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+      await _tokenStorage.writeToken(model.token);
+      return model;
+    } on DioException catch (e) {
+      _rethrowDomainException(e);
+    }
+  }
 
   @override
-  Future<String> forgotPassword({required String email}) =>
-      throw UnimplementedError('Laravel API not yet integrated');
+  Future<String> forgotPassword({required String email}) async {
+    try {
+      final response = await _dio.post(
+        ApiEndpoints.forgotPassword,
+        data: ForgotPasswordRequest(email: email).toJson(),
+      );
+      return (response.data as Map<String, dynamic>)['message'] as String? ??
+          'Password reset link sent.';
+    } on DioException catch (e) {
+      _rethrowDomainException(e);
+    }
+  }
 
   @override
-  Future<bool> verifyOtp({required String email, required String code}) =>
-      throw UnimplementedError('Laravel API not yet integrated');
+  Future<bool> verifyOtp({required String email, required String code}) async {
+    try {
+      final response = await _dio.post(
+        ApiEndpoints.verifyOtp,
+        data: VerifyOtpRequest(email: email, code: code).toJson(),
+      );
+      // Laravel returns 200 + {"message": "..."} on success
+      return response.statusCode == 200;
+    } on DioException catch (e) {
+      _rethrowDomainException(e);
+    }
+  }
+
+  /// The ErrorInterceptor has already wrapped the DioException.error
+  /// with a domain exception. Extract it so callers see it directly.
+  Never _rethrowDomainException(DioException e) {
+    if (e.error is ServerException) throw e.error as ServerException;
+    if (e.error is NetworkException) throw e.error as NetworkException;
+    throw const ServerException('Unexpected error');
+  }
 }
