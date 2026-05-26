@@ -24,7 +24,10 @@ class ScreenCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: EdgeInsets.fromLTRB(horizontalPadding, 32, horizontalPadding, 24),
+      padding: EdgeInsets.fromLTRB(
+        horizontalPadding, 32, horizontalPadding,
+        24 + MediaQuery.of(context).padding.bottom,
+      ),
       child: child,
     );
   }

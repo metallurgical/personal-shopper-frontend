@@ -65,6 +65,7 @@ class _RegisterPageState extends State<RegisterPage> {
       },
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: HeroSplitLayout(
             heroHeight: 220,
             hero: const HeroIllustration(variant: HeroVariant.register),

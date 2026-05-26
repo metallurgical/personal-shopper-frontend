@@ -61,6 +61,7 @@ class _OtpPageState extends State<OtpPage> {
       },
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: HeroSplitLayout(
             heroHeight: 260,
             hero: const HeroIllustration(variant: HeroVariant.checkEmail),

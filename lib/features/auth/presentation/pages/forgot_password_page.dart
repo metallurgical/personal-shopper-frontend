@@ -42,6 +42,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       },
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: HeroSplitLayout(
             heroHeight: 260,
             hero: const HeroIllustration(variant: HeroVariant.forgot),

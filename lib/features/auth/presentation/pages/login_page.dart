@@ -61,6 +61,7 @@ class _LoginPageState extends State<LoginPage> {
       },
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: HeroSplitLayout(
             heroHeight: 300,
             hero: const HeroIllustration(variant: HeroVariant.welcome),

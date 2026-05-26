@@ -13,6 +13,7 @@ class AuthSuccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: HeroSplitLayout(
           heroHeight: 320,
           hero: const HeroIllustration(variant: HeroVariant.success),
