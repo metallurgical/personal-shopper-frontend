@@ -67,67 +67,70 @@ class _OtpPageState extends State<OtpPage> {
             hero: const HeroIllustration(variant: HeroVariant.checkEmail),
             onBack: () => context.pop(),
             card: ScreenCard(
-              child: Column(children: [
-                const Text(
-                  'Check your email',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.8,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: const TextStyle(fontSize: 14, color: AppColors.body, height: 1.5),
-                    children: [
-                      const TextSpan(text: 'Enter the 6-digit code we sent to\n'),
-                      TextSpan(
-                        text: widget.email,
-                        style: TextStyle(color: accent, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 26),
-                OtpInputRow(
-                  onChanged: (v) => setState(() => _code = v),
-                  onCompleted: (v) => setState(() => _code = v),
-                ),
-                const SizedBox(height: 18),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              child: SingleChildScrollView(
+                child: Column(children: [
                   const Text(
-                    "Didn't receive it? ",
-                    style: TextStyle(fontSize: 13, color: AppColors.body),
-                  ),
-                  GestureDetector(
-                    onTap: _seconds > 0 ? null : _startTimer,
-                    child: Text(
-                      _seconds > 0
-                          ? 'Resend in 00:${_seconds.toString().padLeft(2, '0')}s'
-                          : 'Send again',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _seconds > 0 ? const Color(0xFFA8A0BB) : accent,
-                      ),
+                    'Check your email',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.8,
+                      color: AppColors.ink,
                     ),
                   ),
-                ]),
-                const Spacer(),
-                BlocBuilder<OtpCubit, OtpState>(
-                  builder: (ctx, state) => AppButton(
-                    label: 'Verify code',
-                    isLoading: state is OtpLoading,
-                    onPressed: full
-                        ? () => ctx.read<OtpCubit>().verify(email: widget.email, code: _code)
-                        : null,
+                  const SizedBox(height: 10),
+                  RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      style: const TextStyle(fontSize: 14, color: AppColors.body, height: 1.5),
+                      children: [
+                        const TextSpan(text: 'Enter the 6-digit code we sent to\n'),
+                        TextSpan(
+                          text: widget.email,
+                          style: TextStyle(color: accent, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ]),
+                  const SizedBox(height: 26),
+                  OtpInputRow(
+                    onChanged: (v) => setState(() => _code = v),
+                    onCompleted: (v) => setState(() => _code = v),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Text(
+                      "Didn't receive it? ",
+                      style: TextStyle(fontSize: 13, color: AppColors.body),
+                    ),
+                    GestureDetector(
+                      onTap: _seconds > 0 ? null : _startTimer,
+                      child: Text(
+                        _seconds > 0
+                            ? 'Resend in 00:${_seconds.toString().padLeft(2, '0')}s'
+                            : 'Send again',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _seconds > 0 ? const Color(0xFFA8A0BB) : accent,
+                        ),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 24),
+                  BlocBuilder<OtpCubit, OtpState>(
+                    builder: (ctx, state) => AppButton(
+                      label: 'Verify code',
+                      isLoading: state is OtpLoading,
+                      onPressed: full
+                          ? () => ctx.read<OtpCubit>().verify(email: widget.email, code: _code)
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ]),
+              ),
             ),
           ),
         ),
